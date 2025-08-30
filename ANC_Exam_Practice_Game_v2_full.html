@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Critical Care Study Game — Simplified</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.5; margin: 22px; }
+  h1,h2,h3 { margin: 0.35em 0; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .card { border: 1px solid #ddd; border-radius: 12px; padding: 16px; margin: 12px 0; }
+  .btn { padding: 8px 12px; border: 1px solid #888; border-radius: 10px; background: #f8f8f8; cursor: pointer; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .answers button { display:block; width: 100%; text-align: left; margin: 6px 0; }
+  .correct { border-color: #2e7d32; }
+  .wrong { border-color: #c62828; }
+  .muted { opacity: 0.8; font-size: 13px; }
+  .pill { display:inline-block; padding: 2px 10px; border-radius: 999px; background:#ececec; margin-left:8px; font-size: 12px; }
+  textarea { width: 100%; min-height: 160px; border: 1px solid #bbb; border-radius: 10px; padding: 10px; font-family: inherit; }
+  .kbd { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background:#f3f3f3; padding:2px 6px; border-radius:6px; }
+</style>
+</head>
+<body>
+  <h1>Critical Care Study Game — Simplified</h1>
+  <p class="muted">Part A: 20 multiple-choice questions. Part B: 5 arterial blood gas cases that ask for compensated vs non-compensated interpretations. Values are shown in both mmHg and kPa. No laboratory reference ranges are displayed.</p>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <h2>Part A — Multiple Choice</h2>
+        <p class="muted">General critical care concepts without heavy abbreviations.</p>
+        <button class="btn" id="startMcq">Start Part A</button>
+        <span id="pA" class="pill"></span>
+        <span id="sA" class="pill"></span>
+      </div>
+      <div>
+        <h2>Part B — ABG Cases</h2>
+        <p class="muted">Decide the primary disorder and whether it is compensated, partially compensated, or fully compensated.</p>
+        <button class="btn" id="startAbg">Start Part B</button>
+        <span id="pB" class="pill"></span>
+        <span id="sB" class="pill"></span>
+      </div>
+    </div>
+  </div>
+
+  <div id="stage" class="card" style="display:none;"></div>
+  <div id="summary" class="card" style="display:none;"></div>
+
+  <div class="card">
+    <h2>Optional Practice — Short Essays</h2>
+    <p class="muted">These open responses are for your own writing; click “Show Model Points” to compare after writing. No reference ranges are used below.</p>
+
+    <div class="card">
+      <h3>1) Post–percutaneous coronary intervention nursing care</h3>
+      <textarea id="essay1" placeholder="Write your structured answer here..."></textarea>
+      <div style="margin-top:8px;"><button class="btn" onclick="toggle('mp1')">Show Model Points</button></div>
+      <div id="mp1" style="display:none; margin-top:10px;">
+        <ul>
+          <li>Monitor vital signs and heart rhythm; obtain a 12-lead electrocardiogram for chest pain or rhythm change.</li>
+          <li>Access site care (wrist or groin): bleeding or swelling checks; assess hand or foot perfusion; groin access usually needs flat bed rest with the leg straight for several hours.</li>
+          <li>Watch for reperfusion-related arrhythmia, acute stent blockage, new infarction, inflammation around the heart, or fluid around the heart.</li>
+          <li>Evaluate overall perfusion: cold skin or low pressure suggests low output; be ready to follow advanced life support if severe arrhythmia occurs.</li>
+          <li>Kidney care after contrast dye: track intake and output and creatinine; give fluids as prescribed.</li>
+          <li>Bleeding risk from antiplatelet and anticoagulant medicines: look for blood in stool or urine and unexpected bruising.</li>
+          <li>Breathing assessment for fluid overload; give oxygen if ordered.</li>
+          <li>Medicines: ensure adherence to dual antiplatelet therapy and other prescribed drugs; give education before discharge about wound care, bleeding signs, and lifestyle.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>2) General care for non-invasive ventilation</h3>
+      <textarea id="essay2" placeholder="Write your structured answer here..."></textarea>
+      <div style="margin-top:8px;"><button class="btn" onclick="toggle('mp2')">Show Model Points</button></div>
+      <div id="mp2" style="display:none; margin-top:10px;">
+        <ul>
+          <li>Choose a well-fitting interface; protect the bridge of the nose with a dressing; avoid over-tight straps.</li>
+          <li>Check comfort, air leaks, and equipment function; humidify the gas as ordered.</li>
+          <li>Monitor pulse oximetry, breathing rate, work of breathing, mental status, and arterial blood gases.</li>
+          <li>Airway clearance: encourage coughing and deep breathing; suction when needed; allow short mask breaks to clear secretions safely.</li>
+          <li>Watch for stomach inflation and bloating; insert a tube to the stomach if persistent and ordered.</li>
+          <li>Provide reassurance and explain the therapy to reduce anxiety.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>3) Differences between Myasthenia Gravis and Guillain–Barré Syndrome</h3>
+      <textarea id="essay3" placeholder="Write your structured comparison here..."></textarea>
+      <div style="margin-top:8px;"><button class="btn" onclick="toggle('mp3')">Show Model Points</button></div>
+      <div id="mp3" style="display:none; margin-top:10px;">
+        <ul>
+          <li><b>Mechanism:</b> Myasthenia Gravis is an immune problem at the neuromuscular junction; Guillain–Barré Syndrome is an acute immune-mediated nerve disorder, often after infection.</li>
+          <li><b>Pattern:</b> Myasthenia shows fatigable weakness that fluctuates; Guillain–Barré shows rapidly progressive, usually ascending weakness.</li>
+          <li><b>Sensation and reflexes:</b> Myasthenia keeps sensation and reflexes; Guillain–Barré often has very weak or absent reflexes and may have tingling.</li>
+          <li><b>Cranial and bulbar features:</b> Myasthenia commonly has drooping eyelids, double vision, and swallowing or speech difficulty; Guillain–Barré can develop facial weakness and bulbar dysfunction.</li>
+          <li><b>Autonomic signs:</b> Blood pressure swings and rhythm problems are common in Guillain–Barré.</li>
+          <li><b>Tests:</b> Myasthenia has characteristic antibodies or bedside tests; Guillain–Barré may show high protein with few cells in spinal fluid and characteristic nerve studies.</li>
+          <li><b>Treatment:</b> Myasthenia uses anticholinesterase drugs and immunotherapy during crisis; Guillain–Barré uses intravenous immunoglobulin or plasma exchange; routine steroids are not first-line in Guillain–Barré.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ========================
+   PART A — MCQ (20 items)
+   ======================== */
+const mcqBank = [
+  { q: "During chest compression in cardiac arrest, a persistently very low end-tidal carbon dioxide value most strongly suggests:", 
+    options: [
+      "Excellent circulation during resuscitation",
+      "Ineffective circulation during resuscitation",
+      "Hyperventilation in a calm, stable patient",
+      "Accidental extubation with loud air leak only"
+    ], a: 1, note: "Very low end-tidal carbon dioxide during cardiopulmonary resuscitation often reflects poor blood flow from chest compressions." },
+
+  { q: "After a coronary stent procedure via the groin, the priority positioning to reduce bleeding at the access site is to:", 
+    options: [
+      "Sit the patient up with knees flexed",
+      "Keep the patient flat with the access-side leg straight",
+      "Place the patient in high Fowler’s position",
+      "Encourage early ambulation within minutes"
+    ], a: 1, note: "Flat bed rest with the leg straight helps prevent bleeding from the femoral access site." },
+
+  { q: "Continuous bubbling in the water-seal chamber of a chest drain most likely indicates:", 
+    options: [
+      "Normal breathing fluctuation only",
+      "An air leak somewhere in the system or at the insertion site",
+      "That the drain is clamped appropriately",
+      "That the drain bottle is full"
+    ], a: 1, note: "Investigate for and fix air leaks to prevent recurrence of pneumothorax." },
+
+  { q: "The drainage bottle for a chest drain should be kept:", 
+    options: [
+      "Above the level of the chest",
+      "At the level of the chest",
+      "Below the level of the chest",
+      "At any height without consequence"
+    ], a: 2, note: "Keeping it below chest level promotes gravity drainage and prevents backflow." },
+
+  { q: "For non-invasive ventilation, skin protection at the bridge of the nose is best achieved by:", 
+    options: [
+      "Tightening straps as much as possible",
+      "Applying a protective dressing and checking fit regularly",
+      "Avoiding any humidification",
+      "Leaving the mask on continuously without breaks"
+    ], a: 1, note: "A protective dressing with a proper fit reduces pressure injury while minimizing leaks." },
+
+  { q: "A patient with a severe asthma attack becomes very quiet with minimal breath sounds (“silent chest”). This most likely indicates:", 
+    options: [
+      "Rapid recovery",
+      "Impending respiratory failure",
+      "Only mild bronchospasm",
+      "Complete resolution"
+    ], a: 1, note: "A silent chest in severe asthma is a danger sign and may precede respiratory arrest." },
+
+  { q: "Which action is correct in the early management bundle for suspected sepsis?", 
+    options: [
+      "Give broad-spectrum antibiotics first, then draw blood cultures later",
+      "Draw blood cultures before antibiotics and begin antibiotics promptly",
+      "Delay antibiotics until imaging is completed",
+      "Avoid any intravenous fluids initially"
+    ], a: 1, note: "Early cultures before antibiotics plus timely antibiotics are key steps." },
+
+  { q: "In tension pneumothorax, a typical sign is:", 
+    options: [
+      "High blood pressure with loud heart sounds",
+      "Deviation of the trachea with low blood pressure and distended neck veins",
+      "Clear breath sounds bilaterally",
+      "Only a mild cough"
+    ], a: 1, note: "This is a life-threatening emergency requiring immediate decompression." },
+
+  { q: "When setting the reference level for central venous pressure measurement, the transducer should be zeroed at:", 
+    options: [
+      "The ear level (tragus)",
+      "The phlebostatic axis at the fourth intercostal space, mid-axillary line",
+      "The umbilicus",
+      "Any convenient bedside landmark"
+    ], a: 1, note: "Zeroing at the phlebostatic axis standardizes pressure readings." },
+
+  { q: "When documenting the Glasgow Coma Scale, you should:", 
+    options: [
+      "Record only the total score",
+      "Record the eye, verbal, and motor subscores",
+      "Record only the motor score",
+      "Avoid using pain stimulus at any time"
+    ], a: 1, note: "Document subscores (for example, E, V, and M) for clarity and trending." },
+
+  { q: "Decerebrate posturing (extension at elbows with pronated wrists) usually suggests injury at the level of the:", 
+    options: [
+      "Cerebral hemispheres only",
+      "Brainstem",
+      "Cerebellum",
+      "Occipital cortex"
+    ], a: 1, note: "Extension posturing is often associated with a brainstem lesion." },
+
+  { q: "The external ventricular drain system should be leveled to:", 
+    options: [
+      "The sternal notch",
+      "The ear level (tragus)",
+      "The umbilicus",
+      "The shoulder"
+    ], a: 1, note: "Level to the tragus to align with the foramen of Monro for cerebrospinal fluid drainage." },
+
+  { q: "A patient after a coronary stent procedure suddenly develops fast wide-complex heart rhythm. The most likely explanation is:", 
+    options: [
+      "Benign sinus arrhythmia",
+      "Reperfusion-related ventricular tachycardia",
+      "Complete heart block",
+      "Only electrolyte imbalance without cardiac cause"
+    ], a: 1, note: "Fast wide-complex rhythm shortly after reperfusion is commonly a reperfusion arrhythmia." },
+
+  { q: "During massive transfusion, a fall in ionized calcium most commonly occurs because:", 
+    options: [
+      "Blood products add extra phosphate",
+      "Citrate in stored blood binds free calcium",
+      "Platelet activation removes calcium",
+      "The patient breathes too rapidly"
+    ], a: 1, note: "Citrate chelates calcium, which can impair cardiac function and blood pressure." },
+
+  { q: "For chronic obstructive lung disease exacerbation, oxygen should be given:", 
+    options: [
+      "At the highest possible flow to reach very high saturation immediately",
+      "In a controlled manner to avoid excessive oxygen exposure",
+      "Only by room air without any device",
+      "Never, under any circumstance"
+    ], a: 1, note: "Use controlled oxygen therapy to avoid worsening carbon dioxide retention." },
+
+  { q: "Ventilator-associated pneumonia prevention includes:", 
+    options: [
+      "Keeping the head of bed completely flat",
+      "Daily assessment for lighter sedation and readiness to remove the tube",
+      "Stopping oral care to avoid gagging",
+      "Avoiding any blood clot prevention"
+    ], a: 1, note: "Head elevation, oral hygiene, sedation breaks, and clot and ulcer prevention are components." },
+
+  { q: "A patient has sudden chest pain with tearing radiation to the back. Which condition must be considered urgently along with a heart attack?", 
+    options: [
+      "Simple fainting",
+      "Aortic dissection",
+      "Mild heartburn only",
+      "Dehydration"
+    ], a: 1, note: "Aortic dissection is a critical diagnosis when pain is tearing and migratory." },
+
+  { q: "In disseminated intravascular coagulation, the typical pattern is:", 
+    options: [
+      "Platelet use with longer clotting times and very high fibrin-related markers",
+      "Very high platelets with short clotting times",
+      "Only low fibrin-related markers with normal clotting",
+      "No change in laboratory values"
+    ], a: 0, note: "It is a consumption process with secondary fibrinolysis." },
+
+  { q: "In diabetic ketoacidosis, the key triad is best described as:", 
+    options: [
+      "Low blood sugar, alkalosis, and no ketones",
+      "High blood sugar, metabolic acidosis, and positive ketones",
+      "Normal blood sugar with respiratory alkalosis",
+      "Only dehydration without acid–base disturbance"
+    ], a: 1, note: "Insulin lack leads to ketosis and metabolic acidosis with elevated glucose." },
+
+  { q: "A very high fever with agitation and fast irregular heart rhythm in a known thyroid disorder most likely represents:", 
+    options: [
+      "Simple viral illness",
+      "Thyroid storm (thyrotoxic crisis)",
+      "Common cold",
+      "Electrolyte-neutral condition"
+    ], a: 1, note: "Thyrotoxic crisis is life-threatening and requires urgent, multi-step treatment." }
+];
+
+const MCQ_TOTAL = 20;
+
+/* ========================
+   PART B — ABG (5 cases)
+   ======================== */
+// Each case includes both mmHg and kPa values; no reference ranges are displayed.
+const abgBank = [
+  {
+    case: { pH: 7.28, PaCO2_mmHg: 58, PaCO2_kPa: 7.7, HCO3: 24 },
+    options: [
+      "Respiratory acidosis — not compensated",
+      "Respiratory acidosis — partially compensated",
+      "Respiratory acidosis — fully compensated",
+      "Respiratory alkalosis — not compensated",
+      "Metabolic acidosis — not compensated",
+      "Metabolic alkalosis — not compensated"
+    ],
+    a: 0,
+    explain: "The pH is acidic. The arterial carbon dioxide pressure is elevated. The bicarbonate has not increased in the same direction to neutralize the acidity. This pattern supports a primary respiratory acidosis without compensation."
+  },
+  {
+    case: { pH: 7.50, PaCO2_mmHg: 30, PaCO2_kPa: 4.0, HCO3: 24 },
+    options: [
+      "Respiratory alkalosis — not compensated",
+      "Respiratory alkalosis — partially compensated",
+      "Metabolic alkalosis — not compensated",
+      "Metabolic acidosis — partially compensated",
+      "Respiratory acidosis — fully compensated",
+      "Metabolic acidosis — fully compensated"
+    ],
+    a: 0,
+    explain: "The pH is alkaline. The arterial carbon dioxide pressure is reduced. The bicarbonate has not fallen in the same direction. This indicates a primary respiratory alkalosis without compensation."
+  },
+  {
+    case: { pH: 7.30, PaCO2_mmHg: 30, PaCO2_kPa: 4.0, HCO3: 15 },
+    options: [
+      "Metabolic acidosis — partially compensated",
+      "Metabolic acidosis — fully compensated",
+      "Respiratory acidosis — not compensated",
+      "Respiratory alkalosis — fully compensated",
+      "Metabolic alkalosis — not compensated",
+      "Respiratory acidosis — partially compensated"
+    ],
+    a: 0,
+    explain: "The pH is acidic and the bicarbonate is reduced, which points to a primary metabolic acidosis. The arterial carbon dioxide pressure is also reduced, showing a compensatory respiratory response, but the pH has not returned to neutral, so this is partial compensation."
+  },
+  {
+    case: { pH: 7.46, PaCO2_mmHg: 50, PaCO2_kPa: 6.7, HCO3: 34 },
+    options: [
+      "Metabolic alkalosis — partially compensated",
+      "Metabolic alkalosis — fully compensated",
+      "Respiratory alkalosis — partially compensated",
+      "Respiratory acidosis — fully compensated",
+      "Metabolic acidosis — not compensated",
+      "Respiratory acidosis — partially compensated"
+    ],
+    a: 0,
+    explain: "The pH is alkaline and the bicarbonate is elevated, supporting a primary metabolic alkalosis. The arterial carbon dioxide pressure is also elevated in the opposite direction, indicating respiratory compensation. Because the pH remains alkaline, this is partial compensation."
+  },
+  {
+    case: { pH: 7.40, PaCO2_mmHg: 55, PaCO2_kPa: 7.3, HCO3: 34 },
+    options: [
+      "Respiratory acidosis — fully compensated",
+      "Respiratory acidosis — partially compensated",
+      "Metabolic alkalosis — fully compensated",
+      "Respiratory alkalosis — not compensated",
+      "Metabolic acidosis — fully compensated",
+      "Metabolic acidosis — not compensated"
+    ],
+    a: 0,
+    explain: "The pH is in the neutral range. The arterial carbon dioxide pressure is elevated and the bicarbonate is elevated in the same direction, restoring the pH. This pattern is consistent with a fully compensated respiratory acidosis."
+  }
+];
+
+// ====== Common UI state ======
+const stage = document.getElementById('stage');
+const summary = document.getElementById('summary');
+
+const startMcq = document.getElementById('startMcq');
+const startAbg = document.getElementById('startAbg');
+const pA = document.getElementById('pA');
+const sA = document.getElementById('sA');
+const pB = document.getElementById('pB');
+const sB = document.getElementById('sB');
+
+// Shuffle helper
+function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+
+// ========== Part A (MCQ) ==========
+let mcqDeck = shuffle([...mcqBank]).slice(0, MCQ_TOTAL);
+let mcqIdx = 0;
+let mcqScore = 0;
+
+function renderMcq(){
+  summary.style.display = 'none';
+  stage.style.display = 'block';
+  if(mcqIdx >= mcqDeck.length){
+    stage.style.display = 'none';
+    summary.style.display = 'block';
+    const pct = Math.round(100*mcqScore/mcqDeck.length);
+    summary.innerHTML = `
+      <h2>Part A — Summary</h2>
+      <p>Score: <b>${mcqScore}</b> / ${mcqDeck.length} (${pct}%)</p>
+      <div class="row">
+        ${mcqDeck.map((q,i)=>`
+          <div class="card">
+            <div><b>Q${i+1}.</b> ${q.q}</div>
+            <div class="muted">Answer: ${q.options[q.a]}</div>
+            <div class="muted">${q.note || ""}</div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+    pA.textContent = "Completed";
+    sA.textContent = `Score ${mcqScore}/${mcqDeck.length}`;
+    return;
+  }
+
+  const q = mcqDeck[mcqIdx];
+  pA.textContent = `Q ${mcqIdx+1} / ${mcqDeck.length}`;
+  sA.textContent = `Score ${mcqScore}`;
+
+  stage.innerHTML = `
+    <h2>Part A — Multiple Choice</h2>
+    <div class="card">
+      <div><b>Q${mcqIdx+1}.</b> ${q.q}</div>
+      <div class="answers" id="answersA"></div>
+      <div id="explainA" class="muted" style="margin-top:8px;"></div>
+      <div style="margin-top:10px;"><button class="btn" id="nextA" disabled>Next</button></div>
+    </div>
+  `;
+
+  const answersDiv = document.getElementById('answersA');
+  q.options.forEach((opt,i)=>{
+    const b = document.createElement('button');
+    b.className = "btn";
+    b.textContent = opt;
+    b.onclick = ()=>{
+      Array.from(answersDiv.children).forEach(x=>x.disabled=true);
+      if(i===q.a){ b.classList.add('correct'); mcqScore++; } else { b.classList.add('wrong'); }
+      document.getElementById('explainA').textContent = q.note || "";
+      document.getElementById('nextA').disabled = false;
+    };
+    answersDiv.appendChild(b);
+  });
+  document.getElementById('nextA').onclick = ()=>{ mcqIdx++; renderMcq(); };
+}
+
+// ========== Part B (ABG) ==========
+let abgDeck = shuffle([...abgBank]); // all 5
+let abgIdx = 0;
+let abgScore = 0;
+
+function renderAbg(){
+  summary.style.display = 'none';
+  stage.style.display = 'block';
+  if(abgIdx >= abgDeck.length){
+    stage.style.display = 'none';
+    summary.style.display = 'block';
+    const pct = Math.round(100*abgScore/abgDeck.length);
+    summary.innerHTML = `
+      <h2>Part B — Summary</h2>
+      <p>Score: <b>${abgScore}</b> / ${abgDeck.length} (${pct}%)</p>
+      <div class="row">
+        ${abgDeck.map((item,i)=>`
+          <div class="card">
+            <div><b>Case ${i+1}.</b> pH ${item.case.pH}, PaCO₂ ${item.case.PaCO2_mmHg} mmHg (${item.case.PaCO2_kPa} kPa), HCO₃⁻ ${item.case.HCO3} mmol/L</div>
+            <div class="muted">Answer: ${item.options[item.a]}</div>
+            <div class="muted">${item.explain}</div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+    pB.textContent = "Completed";
+    sB.textContent = `Score ${abgScore}/${abgDeck.length}`;
+    return;
+  }
+
+  const item = abgDeck[abgIdx];
+  pB.textContent = `Case ${abgIdx+1} / ${abgDeck.length}`;
+  sB.textContent = `Score ${abgScore}`;
+
+  stage.innerHTML = `
+    <h2>Part B — ABG Cases</h2>
+    <div class="card">
+      <div><b>Case ${abgIdx+1}.</b> pH <span class="kbd">${item.case.pH}</span>, PaCO₂ <span class="kbd">${item.case.PaCO2_mmHg} mmHg</span> (<span class="kbd">${item.case.PaCO2_kPa} kPa</span>), HCO₃⁻ <span class="kbd">${item.case.HCO3} mmol/L</span></div>
+      <div class="answers" id="answersB"></div>
+      <div id="explainB" class="muted" style="margin-top:8px;"></div>
+      <div style="margin-top:10px;"><button class="btn" id="nextB" disabled>Next</button></div>
+    </div>
+  `;
+
+  const answersDiv = document.getElementById('answersB');
+  item.options.forEach((opt,i)=>{
+    const b = document.createElement('button');
+    b.className = "btn";
+    b.textContent = opt;
+    b.onclick = ()=>{
+      Array.from(answersDiv.children).forEach(x=>x.disabled=true);
+      if(i===item.a){ b.classList.add('correct'); abgScore++; } else { b.classList.add('wrong'); }
+      document.getElementById('explainB').textContent = item.explain;
+      document.getElementById('nextB').disabled = false;
+    };
+    answersDiv.appendChild(b);
+  });
+  document.getElementById('nextB').onclick = ()=>{ abgIdx++; renderAbg(); };
+}
+
+// ===== Start buttons =====
+const startMcqBtn = document.getElementById('startMcq');
+const startAbgBtn = document.getElementById('startAbg');
+startMcqBtn.onclick = ()=>{ mcqDeck = shuffle([...mcqBank]).slice(0, MCQ_TOTAL); mcqIdx=0; mcqScore=0; renderMcq(); };
+startAbgBtn.onclick = ()=>{ abgDeck = shuffle([...abgBank]); abgIdx=0; abgScore=0; renderAbg(); };
+
+function toggle(id){ const el = document.getElementById(id); el.style.display = (el.style.display==='none') ? 'block' : 'none'; }
+</script>
+</body>
+</html>
